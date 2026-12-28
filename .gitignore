@@ -1,0 +1,19 @@
+.DS_Store
+Thumbs.db
+*.log
+
+# Environment secrets
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Dependencies & build output
+backend/vendor/
+frontend/node_modules/
+frontend/dist/
+
+# Laravel runtime caches & logs
+backend/storage/logs/*.log
+backend/storage/framework/views/*.php
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
