@@ -63,13 +63,13 @@ export function IzinSantriApprovalPage() {
       title="Persetujuan Izin Santri"
       subtitle="Setujui atau tolak pengajuan izin sakit dan izin pulang santri"
     >
-      <div className="mb-5 flex gap-2">
+      <div className="mb-5 grid grid-cols-4 gap-1.5 sm:flex sm:gap-2">
         {['', 'menunggu', 'disetujui', 'ditolak'].map((st) => (
           <button
             key={st || 'all'}
             type="button"
             onClick={() => setStatusFilter(st)}
-            className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold capitalize ${
+            className={`rounded-xl border px-2 py-1.5 text-center text-[11px] font-semibold capitalize transition sm:px-3.5 sm:text-xs ${
               statusFilter === st ? 'border-pondok-800 bg-pondok-800 text-white' : 'border-slate-200 bg-white text-slate-600'
             }`}
           >

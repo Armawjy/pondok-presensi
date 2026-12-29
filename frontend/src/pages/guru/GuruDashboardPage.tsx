@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   BookOpen,
+  BookOpenCheck,
   CalendarClock,
   Clock,
   RefreshCw,
-  ScanLine,
   School,
   UserCheck,
 } from 'lucide-react'
@@ -45,14 +45,14 @@ export function GuruDashboardPage() {
       title="Dashboard Guru / Ustadz"
       subtitle="Jadwal mengajar hari ini, jadwal ibadah, kelas binaan, riwayat absensi, dan pengajuan izin"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-slate-500">
           {data ? `Hari ${data.hari_ini_label}, ${data.tanggal}` : 'Memuat jadwal...'}
         </p>
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:px-4 sm:py-2"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Segarkan</span>
@@ -129,15 +129,15 @@ export function GuruDashboardPage() {
                 </div>
               </Link>
               <Link
-                to="/guru/scan-santri"
+                to="/guru/pertemuan"
                 className="flex items-center gap-3 rounded-2xl border border-teal-200 bg-teal-50/70 p-4 transition hover:bg-teal-100"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
-                  <ScanLine className="h-5 w-5" />
+                  <BookOpenCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold text-teal-950">Scan QR Santri</p>
-                  <p className="text-[11px] text-teal-900/75">Datang/pulang &amp; manual</p>
+                  <p className="text-sm font-bold text-teal-950">Pertemuan Kelas</p>
+                  <p className="text-[11px] text-teal-900/75">Scan QR &amp; jurnal mapel</p>
                 </div>
               </Link>
               <Link

@@ -10,9 +10,12 @@ use App\Models\Jadwal;
 use App\Models\JadwalIbadah;
 use App\Models\Kelas;
 use App\Models\PengajuanIzin;
+use App\Models\PertemuanPelajaran;
 use App\Models\PresensiIbadah;
 use App\Models\Santri;
+use App\Models\Semester;
 use App\Models\User;
+use App\Services\PertemuanAttendanceService;
 use App\Support\IndonesianDay;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -363,6 +366,101 @@ class DashboardController extends Controller
         $dhuhaRow = $ibadahStats->get('Sholat Dhuha');
         $dzuhurRow = $ibadahStats->get('Sholat Dzuhur');
 
+        // Pertemuan kelas & jadwal mengajar (semester aktif)
+        $activeSemester = Semester::query()
+            ->with('tahunAjaran:id,nama')
+            ->where('is_active', true)
+            ->first() ?? Semester::query()->with('tahunAjaran:id,nama')->latest('id')->first();
+
+        $activeSemesterId = $activeSemester?->id;
+
+        $jadwalAktif = Jadwal::query()
+            ->where('is_active', true)
+            ->when($activeSemesterId, fn ($q) => $q->where('semester_id', $activeSemesterId))
+            ->when($gender !== 'semua', fn ($q) => $q->whereHas('kelas', fn ($kq) => $kq->where('kelompok_gender', $gender)))
+            ->with([
+                'mataPelajaran:id,kode,nama',
+                'guru:id,nip,nama,no_hp',
+                'kelas:id,nama,kelompok_gender',
+                'pertemuanPelajarans' => fn ($q) => $q
+                    ->when($activeSemesterId, fn ($sq) => $sq->where('semester_id', $activeSemesterId))
+                    ->with('presensis:id,pertemuan_pelajaran_id,status'),
+            ])
+            ->orderByRaw("FIELD(hari, 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'ahad')")
+            ->orderBy('jam_mulai')
+            ->get();
+
+        PertemuanAttendanceService::syncMany($jadwalAktif->flatMap(fn (Jadwal $j) => $j->pertemuanPelajarans));
+        $jadwalAktif->load([
+            'pertemuanPelajarans' => fn ($q) => $q
+                ->when($activeSemesterId, fn ($sq) => $sq->where('semester_id', $activeSemesterId))
+                ->with('presensis:id,pertemuan_pelajaran_id,status'),
+        ]);
+
+        $jadwalList = $jadwalAktif->map(function (Jadwal $j) {
+            $pertemuans = $j->pertemuanPelajarans;
+            $terlaksana = $pertemuans->count();
+            $target = (int) ($j->target_pertemuan ?: 16);
+            $allPres = $pertemuans->flatMap(fn ($p) => $p->presensis);
+            $totalPres = $allPres->count();
+            $hadirPres = $allPres->whereIn('status', ['hadir', 'terlambat'])->count();
+
+            return [
+                'jadwal_id' => $j->id,
+                'hari_label' => IndonesianDay::label($j->hari),
+                'jam' => substr((string) $j->jam_mulai, 0, 5).'–'.substr((string) $j->jam_selesai, 0, 5),
+                'mata_pelajaran' => $j->mataPelajaran?->nama ?? '-',
+                'kode_mapel' => $j->mataPelajaran?->kode ?? '-',
+                'kelas' => $j->kelas?->nama ?? '-',
+                'guru' => $j->guru?->nama ?? '-',
+                'guru_no_hp' => $j->guru?->no_hp,
+                'terlaksana' => $terlaksana,
+                'target_pertemuan' => $target,
+                'progres_persen' => $target > 0 ? min(100, round(($terlaksana / $target) * 100, 1)) : 0.0,
+                'rata_kehadiran' => $totalPres > 0 ? round(($hadirPres / $totalPres) * 100, 1) : 0.0,
+            ];
+        })->values();
+
+        $pertemuanTerbaru = PertemuanPelajaran::query()
+            ->when($activeSemesterId, fn ($q) => $q->where('semester_id', $activeSemesterId))
+            ->when($gender !== 'semua', fn ($q) => $q->whereHas('kelas', fn ($kq) => $kq->where('kelompok_gender', $gender)))
+            ->with([
+                'mataPelajaran:id,nama',
+                'guru:id,nama',
+                'kelas:id,nama',
+                'jadwal:id,target_pertemuan',
+                'presensis:id,pertemuan_pelajaran_id,status',
+            ])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->limit(20)
+            ->get()
+            ->map(function (PertemuanPelajaran $p) {
+                $pres = $p->presensis;
+
+                return [
+                    'id' => $p->id,
+                    'tanggal' => $p->tanggal->toDateString(),
+                    'pertemuan_ke' => $p->pertemuan_ke,
+                    'target_pertemuan' => (int) ($p->jadwal?->target_pertemuan ?: 16),
+                    'mata_pelajaran' => $p->mataPelajaran?->nama ?? '-',
+                    'kelas' => $p->kelas?->nama ?? '-',
+                    'guru' => $p->guru?->nama ?? '-',
+                    'materi' => $p->materi,
+                    'hadir' => $pres->where('status', 'hadir')->count(),
+                    'terlambat' => $pres->where('status', 'terlambat')->count(),
+                    'izin_sakit' => $pres->whereIn('status', ['sakit', 'izin'])->count(),
+                    'alfa' => $pres->where('status', 'alfa')->count(),
+                    'status' => $p->status,
+                ];
+            })->values();
+
+        $totalJadwalAktif = $jadwalList->count();
+        $totalPertemuanAktif = $jadwalList->sum('terlaksana');
+        $rataProgres = $totalJadwalAktif > 0 ? round((float) $jadwalList->avg('progres_persen'), 1) : 0.0;
+        $jadwalWithPres = $jadwalList->filter(fn ($r) => $r['terlaksana'] > 0);
+        $rataKehadiranPertemuan = $jadwalWithPres->count() > 0 ? round((float) $jadwalWithPres->avg('rata_kehadiran'), 1) : 0.0;
+
         return response()->json([
             'data' => [
                 'role' => 'kepsek',
@@ -385,6 +483,17 @@ class DashboardController extends Controller
                     'santri_sering_alfa' => $santriSeringAlfa,
                     'santri_sering_terlambat' => $santriSeringTerlambat,
                     'santri_tidak_ibadah' => $santriTidakIbadah,
+                ],
+                'pertemuan' => [
+                    'semester_label' => $activeSemester
+                        ? trim(ucfirst($activeSemester->nama).' '.($activeSemester->tahunAjaran?->nama ?? ''))
+                        : '-',
+                    'total_jadwal' => $totalJadwalAktif,
+                    'total_pertemuan' => $totalPertemuanAktif,
+                    'rata_rata_progres' => $rataProgres,
+                    'rata_rata_kehadiran' => $rataKehadiranPertemuan,
+                    'jadwal_list' => $jadwalList,
+                    'pertemuan_terbaru' => $pertemuanTerbaru,
                 ],
                 'system' => [
                     'server_time' => now()->toIso8601String(),

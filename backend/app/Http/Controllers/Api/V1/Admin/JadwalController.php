@@ -19,7 +19,7 @@ class JadwalController extends Controller
         $query = Jadwal::query()
             ->with([
                 'mataPelajaran:id,kode,nama',
-                'guru:id,nip,nama',
+                'guru:id,nip,nama,no_hp',
                 'kelas:id,kode,nama,kelompok_gender',
                 'tahunAjaran:id,nama',
                 'semester:id,nama',
@@ -88,7 +88,7 @@ class JadwalController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        $jadwal->load(['mataPelajaran:id,kode,nama', 'guru:id,nip,nama', 'kelas:id,kode,nama,kelompok_gender', 'tahunAjaran:id,nama', 'semester:id,nama']);
+        $jadwal->load(['mataPelajaran:id,kode,nama', 'guru:id,nip,nama,no_hp', 'kelas:id,kode,nama,kelompok_gender', 'tahunAjaran:id,nama', 'semester:id,nama']);
         ActivityLog::record('jadwal.created', "Menambahkan jadwal {$jadwal->mataPelajaran?->nama} di {$jadwal->kelas?->nama} ({$jadwal->hari}).", $jadwal);
 
         return response()->json([
@@ -118,7 +118,7 @@ class JadwalController extends Controller
             'is_active' => $validated['is_active'] ?? $jadwal->is_active,
         ]);
 
-        $jadwal->load(['mataPelajaran:id,kode,nama', 'guru:id,nip,nama', 'kelas:id,kode,nama,kelompok_gender', 'tahunAjaran:id,nama', 'semester:id,nama']);
+        $jadwal->load(['mataPelajaran:id,kode,nama', 'guru:id,nip,nama,no_hp', 'kelas:id,kode,nama,kelompok_gender', 'tahunAjaran:id,nama', 'semester:id,nama']);
         ActivityLog::record('jadwal.updated', "Memperbarui jadwal {$jadwal->mataPelajaran?->nama} di {$jadwal->kelas?->nama}.", $jadwal);
 
         return response()->json([

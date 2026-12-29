@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Camera, KeyRound, Loader2, Trash2, ZoomIn } from 'lucide-react'
+import { Camera, Eye, EyeOff, KeyRound, Loader2, Trash2, ZoomIn } from 'lucide-react'
 import { ImageLightbox } from '../ui/ImageLightbox'
 import { Modal } from '../ui/Modal'
 import { useAuth } from '../../hooks/useAuth'
@@ -25,6 +25,9 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
   const [password, setPassword] = useState('')
   const [passwordConfirmation, setPasswordConfirmation] = useState('')
   const [showPasswordSection, setShowPasswordSection] = useState(false)
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -42,6 +45,9 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
     setPassword('')
     setPasswordConfirmation('')
     setShowPasswordSection(false)
+    setShowCurrentPassword(false)
+    setShowNewPassword(false)
+    setShowConfirmPassword(false)
     setAvatarFile(null)
     setAvatarLoadError(false)
     setLightboxOpen(false)
@@ -302,44 +308,74 @@ export function ProfileModal({ open, onClose }: ProfileModalProps) {
                 <label htmlFor="profile-current-password" className="mb-1 block text-xs font-semibold text-slate-700">
                   Password Saat Ini
                 </label>
-                <input
-                  id="profile-current-password"
-                  type="password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Masukkan password saat ini"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-pondok-600"
-                />
+                <div className="relative">
+                  <input
+                    id="profile-current-password"
+                    type={showCurrentPassword ? 'text' : 'password'}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Masukkan password saat ini"
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword((v) => !v)}
+                    aria-label={showCurrentPassword ? 'Sembunyikan password saat ini' : 'Lihat password saat ini'}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label htmlFor="profile-new-password" className="mb-1 block text-xs font-semibold text-slate-700">
                   Password Baru
                 </label>
-                <input
-                  id="profile-new-password"
-                  type="password"
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-pondok-600"
-                />
+                <div className="relative">
+                  <input
+                    id="profile-new-password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    minLength={8}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Minimal 8 karakter"
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    aria-label={showNewPassword ? 'Sembunyikan password baru' : 'Lihat password baru'}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label htmlFor="profile-new-password-confirm" className="mb-1 block text-xs font-semibold text-slate-700">
                   Konfirmasi Password Baru
                 </label>
-                <input
-                  id="profile-new-password-confirm"
-                  type="password"
-                  minLength={8}
-                  value={passwordConfirmation}
-                  onChange={(e) => setPasswordConfirmation(e.target.value)}
-                  placeholder="Ulangi password baru"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-pondok-600"
-                />
+                <div className="relative">
+                  <input
+                    id="profile-new-password-confirm"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    minLength={8}
+                    value={passwordConfirmation}
+                    onChange={(e) => setPasswordConfirmation(e.target.value)}
+                    placeholder="Ulangi password baru"
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
             </div>
           )}

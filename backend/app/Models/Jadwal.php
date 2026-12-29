@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Jadwal extends Model
@@ -21,12 +22,14 @@ class Jadwal extends Model
         'hari',
         'jam_mulai',
         'jam_selesai',
+        'target_pertemuan',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'target_pertemuan' => 'integer',
             'is_active' => 'boolean',
         ];
     }
@@ -54,5 +57,10 @@ class Jadwal extends Model
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class);
+    }
+
+    public function pertemuanPelajarans(): HasMany
+    {
+        return $this->hasMany(PertemuanPelajaran::class);
     }
 }

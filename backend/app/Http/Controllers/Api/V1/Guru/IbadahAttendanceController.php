@@ -185,17 +185,19 @@ class IbadahAttendanceController extends Controller
 
         $tanggal = $validated['tanggal'] ?? Carbon::today()->toDateString();
 
-        $duplicate = PresensiIbadah::query()
+        $existingActive = PresensiIbadah::query()
             ->where('santri_id', $santri->id)
             ->where('jenis_kegiatan', $jadwal->nama_kegiatan)
             ->whereDate('tanggal', $tanggal)
-            ->exists();
+            ->first();
 
-        if ($duplicate) {
+        if ($existingActive && $existingActive->status === 'hadir') {
             return response()->json([
-                'message' => "Presensi ganda ditolak: {$santri->nama_lengkap} sudah tercatat pada {$jadwal->nama_kegiatan} tanggal {$tanggal}.",
+                'message' => "Presensi ganda ditolak: {$santri->nama_lengkap} sudah tercatat HADIR pada {$jadwal->nama_kegiatan} tanggal {$tanggal}.",
             ], 422);
         }
+
+        $wasAbsent = $existingActive?->status === 'tidak_hadir';
 
         $serverNow = now();
         $setting = PengaturanSistem::current();
@@ -207,29 +209,40 @@ class IbadahAttendanceController extends Controller
         $deadline = $startTime->copy()->addMinutes($toleransi);
         $isLate = $serverNow->greaterThan($deadline);
         $menitTerlambat = $isLate ? (int) $startTime->diffInMinutes($serverNow) : 0;
+        $durasiTerlambat = $isLate ? $this->formatDurasiTerlambat($menitTerlambat) : '';
+        $jamScan = $serverNow->format('H:i');
         $keterangan = $isLate
             ? ($serverNow->greaterThan($endTime)
-                ? "Terlambat {$menitTerlambat} menit (lewat jam selesai)"
-                : "Terlambat {$menitTerlambat} menit")
+                ? "Terlambat {$durasiTerlambat} (Scan {$jamScan} · lewat jam selesai)"
+                : "Terlambat {$durasiTerlambat} (Scan {$jamScan})")
             : null;
 
-        $record = DB::transaction(function () use ($guru, $santri, $jadwal, $tanggal, $serverNow, $keterangan) {
-            $record = PresensiIbadah::query()->create([
-                'santri_id' => $santri->id,
-                'kelas_id' => $santri->kelas_id,
-                'jadwal_ibadah_id' => $jadwal->id,
-                'jenis_kegiatan' => $jadwal->nama_kegiatan,
-                'guru_id' => $guru->id,
-                'tanggal' => $tanggal,
-                'waktu_presensi' => $serverNow,
-                'status' => 'hadir',
-                'keterangan' => $keterangan,
-                'metode_presensi' => 'qr',
-            ]);
+        $record = DB::transaction(function () use ($guru, $santri, $jadwal, $tanggal, $serverNow, $keterangan, $wasAbsent) {
+            $record = PresensiIbadah::query()->withTrashed()->updateOrCreate(
+                [
+                    'santri_id' => $santri->id,
+                    'jadwal_ibadah_id' => $jadwal->id,
+                    'tanggal' => $tanggal,
+                ],
+                [
+                    'kelas_id' => $santri->kelas_id,
+                    'jenis_kegiatan' => $jadwal->nama_kegiatan,
+                    'guru_id' => $guru->id,
+                    'waktu_presensi' => $serverNow,
+                    'status' => 'hadir',
+                    'keterangan' => $keterangan,
+                    'metode_presensi' => 'qr',
+                    'deleted_at' => null,
+                ],
+            );
+
+            $actionDesc = $wasAbsent
+                ? "Memperbarui status tidak_hadir menjadi HADIR via Scan QR {$jadwal->nama_kegiatan} santri {$santri->nama_lengkap} oleh {$guru->nama}"
+                : "Presensi QR {$jadwal->nama_kegiatan} santri {$santri->nama_lengkap} oleh {$guru->nama}";
 
             ActivityLog::record(
                 'presensi_ibadah.scan_qr',
-                "Presensi QR {$jadwal->nama_kegiatan} santri {$santri->nama_lengkap} oleh {$guru->nama}".($keterangan ? " ({$keterangan})." : '.'),
+                $actionDesc.($keterangan ? " ({$keterangan})." : '.'),
                 $record,
             );
 
@@ -237,9 +250,13 @@ class IbadahAttendanceController extends Controller
         });
 
         return response()->json([
-            'message' => $isLate
-                ? "{$santri->nama_lengkap} tercatat HADIR pada {$jadwal->nama_kegiatan} (Terlambat {$menitTerlambat} menit)."
-                : "{$santri->nama_lengkap} tercatat HADIR pada {$jadwal->nama_kegiatan}.",
+            'message' => $wasAbsent
+                ? ($isLate
+                    ? "{$santri->nama_lengkap} diperbarui dari Tidak Hadir → HADIR (Terlambat {$durasiTerlambat})."
+                    : "{$santri->nama_lengkap} diperbarui dari Tidak Hadir → HADIR.")
+                : ($isLate
+                    ? "{$santri->nama_lengkap} tercatat HADIR pada {$jadwal->nama_kegiatan} (Terlambat {$durasiTerlambat})."
+                    : "{$santri->nama_lengkap} tercatat HADIR pada {$jadwal->nama_kegiatan}."),
             'data' => [
                 'id' => $record->id,
                 'santri' => [
@@ -418,5 +435,17 @@ class IbadahAttendanceController extends Controller
                 'marked_count' => $count,
             ],
         ]);
+    }
+
+    private function formatDurasiTerlambat(int $menit): string
+    {
+        if ($menit < 60) {
+            return "{$menit} menit";
+        }
+
+        $jam = intdiv($menit, 60);
+        $sisa = $menit % 60;
+
+        return $sisa > 0 ? "{$jam} jam {$sisa} menit" : "{$jam} jam";
     }
 }

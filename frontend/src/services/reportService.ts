@@ -1,6 +1,6 @@
 import { api } from './api'
 
-export type ReportType = 'absensi-guru' | 'absensi-santri' | 'ibadah-dhuha' | 'ibadah-dzuhur'
+export type ReportType = 'absensi-guru' | 'absensi-santri' | 'ibadah-dhuha' | 'ibadah-dzuhur' | 'pertemuan-kelas'
 
 export interface ReportData {
   type: ReportType

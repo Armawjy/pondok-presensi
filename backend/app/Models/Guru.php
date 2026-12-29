@@ -65,6 +65,11 @@ class Guru extends Model
         return $this->hasMany(PresensiIbadah::class);
     }
 
+    public function pertemuanPelajarans(): HasMany
+    {
+        return $this->hasMany(PertemuanPelajaran::class);
+    }
+
     public function pengajuanIzins(): HasMany
     {
         return $this->hasMany(PengajuanIzin::class);

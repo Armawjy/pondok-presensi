@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowRight,
+  BookOpenCheck,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Clock,
   GraduationCap,
   MoonStar,
@@ -25,6 +27,7 @@ import {
 } from 'recharts'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { StatCard } from '../../components/ui/StatCard'
+import { StatusBadge } from '../../components/ui/StatusBadge'
 import { DashboardLayout } from '../../layouts/DashboardLayout'
 import { extractApiErrorMessage } from '../../services/api'
 import { fetchKepsekDashboard } from '../../services/dashboardService'
@@ -110,6 +113,8 @@ export function KepsekDashboardPage() {
   const [alfaPage, setAlfaPage] = useState(1)
   const [telatPage, setTelatPage] = useState(1)
   const [ibadahPage, setIbadahPage] = useState(1)
+  const [jadwalPage, setJadwalPage] = useState(1)
+  const [pertemuanPage, setPertemuanPage] = useState(1)
 
   const loadData = useCallback(async (selectedGender: 'semua' | 'putra' | 'putri') => {
     setLoading(true)
@@ -121,6 +126,8 @@ export function KepsekDashboardPage() {
       setAlfaPage(1)
       setTelatPage(1)
       setIbadahPage(1)
+      setJadwalPage(1)
+      setPertemuanPage(1)
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Gagal memuat dashboard kepala sekolah.'))
     } finally {
@@ -137,24 +144,25 @@ export function KepsekDashboardPage() {
       title="Dashboard Eksekutif Kepala Sekolah"
       subtitle="Monitoring persentase kehadiran guru, santri, dan ibadah (mode hanya baca)"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:justify-between">
+        <div className="grid grid-cols-3 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex">
           {([
-            { value: 'semua', label: 'Semua Santri' },
-            { value: 'putra', label: 'Putra' },
-            { value: 'putri', label: 'Putri' },
+            { value: 'semua', label: 'Semua Santri', shortLabel: 'Semua' },
+            { value: 'putra', label: 'Putra', shortLabel: 'Putra' },
+            { value: 'putri', label: 'Putri', shortLabel: 'Putri' },
           ] as const).map((opt) => (
             <button
               key={opt.value}
               type="button"
               onClick={() => setGender(opt.value)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-2 py-1.5 text-center text-[11px] font-semibold transition sm:px-3.5 sm:text-xs ${
                 gender === opt.value
                   ? 'bg-pondok-800 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
-              {opt.label}
+              <span className="sm:hidden">{opt.shortLabel}</span>
+              <span className="hidden sm:inline">{opt.label}</span>
             </button>
           ))}
         </div>
@@ -162,7 +170,7 @@ export function KepsekDashboardPage() {
         <button
           type="button"
           onClick={() => void loadData(gender)}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:px-4"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Segarkan</span>
@@ -535,6 +543,276 @@ export function KepsekDashboardPage() {
               )}
             </div>
           </section>
+
+          {/* Informasi Jadwal & Pertemuan Kelas (Semester Aktif) */}
+          {data.pertemuan && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-3.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pondok-800 text-white">
+                    <BookOpenCheck className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-sm font-bold text-pondok-950">
+                        Informasi Jadwal &amp; Pertemuan Kelas
+                      </h2>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-pondok-800 ring-1 ring-emerald-200">
+                        {data.pertemuan.semester_label}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-pondok-900/80">
+                      Total: <strong>{data.pertemuan.total_pertemuan}</strong> pertemuan dari{' '}
+                      <strong>{data.pertemuan.total_jadwal}</strong> jadwal · Progres rata-rata:{' '}
+                      <strong>{data.pertemuan.rata_rata_progres}%</strong> · Kehadiran kelas:{' '}
+                      <strong>{data.pertemuan.rata_rata_kehadiran}%</strong>
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  to="/kepsek/pertemuan"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-pondok-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-pondok-900"
+                >
+                  <span>Lihat Semua</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <div className="grid gap-6 xl:grid-cols-2">
+                {/* Tabel Jadwal & Progres Mengajar Guru */}
+                <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-pondok-700">
+                        <BookOpenCheck className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-slate-900">
+                            Jadwal &amp; Progres Mengajar Guru
+                          </h3>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-pondok-800">
+                            {data.pertemuan.jadwal_list.length}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Daftar jadwal aktif &amp; realisasi pertemuan per semester
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/kepsek/pertemuan"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-pondok-700 transition hover:bg-emerald-50"
+                    >
+                      <span>Detail</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+
+                  {data.pertemuan.jadwal_list.length === 0 ? (
+                    <EmptyState title="Belum ada jadwal pelajaran aktif pada semester ini" />
+                  ) : (
+                    <>
+                      <div className="p-4">
+                        <div className="overflow-hidden rounded-xl border border-slate-200">
+                          <div className="no-scrollbar overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                              <thead className="border-b border-emerald-200/80 bg-emerald-50/90 text-[11px] font-bold text-pondok-950">
+                                <tr className="divide-x divide-emerald-200/50">
+                                  <th className="w-9 px-2.5 py-2.5 text-center">#</th>
+                                  <th className="px-3 py-2.5">Hari &amp; Jam</th>
+                                  <th className="px-3 py-2.5">Mata Pelajaran</th>
+                                  <th className="px-3 py-2.5">Kelas</th>
+                                  <th className="px-3 py-2.5">Guru &amp; HP</th>
+                                  <th className="min-w-[108px] px-3 py-2.5">Progres</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {data.pertemuan.jadwal_list
+                                  .slice((jadwalPage - 1) * CARD_PER_PAGE, jadwalPage * CARD_PER_PAGE)
+                                  .map((j, i) => (
+                                    <tr
+                                      key={j.jadwal_id}
+                                      className="divide-x divide-slate-100 transition hover:bg-emerald-50/30"
+                                    >
+                                      <td className="px-2.5 py-2.5 text-center font-medium text-slate-400">
+                                        {(jadwalPage - 1) * CARD_PER_PAGE + i + 1}
+                                      </td>
+                                      <td className="whitespace-nowrap px-3 py-2.5">
+                                        <p className="font-semibold text-pondok-900">{j.hari_label}</p>
+                                        <p className="font-mono text-[11px] text-slate-500">{j.jam}</p>
+                                      </td>
+                                      <td className="px-3 py-2.5">
+                                        <p className="font-semibold text-slate-900">{j.mata_pelajaran}</p>
+                                        <p className="font-mono text-[10px] text-slate-400">{j.kode_mapel}</p>
+                                      </td>
+                                      <td className="whitespace-nowrap px-3 py-2.5">
+                                        {renderKelas(j.kelas)}
+                                      </td>
+                                      <td className="px-3 py-2.5">
+                                        <p className="font-medium text-slate-800">{j.guru}</p>
+                                        <p className="font-mono text-[10px] text-slate-500">
+                                          {j.guru_no_hp || '-'}
+                                        </p>
+                                      </td>
+                                      <td className="whitespace-nowrap px-3 py-2.5">
+                                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                                          <span className="font-bold text-slate-800">
+                                            {j.terlaksana}/{j.target_pertemuan}
+                                          </span>
+                                          <span className="font-semibold text-pondok-700">
+                                            {j.progres_persen}%
+                                          </span>
+                                        </div>
+                                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                          <div
+                                            className="h-full rounded-full bg-pondok-600 transition-all"
+                                            style={{
+                                              width: `${Math.min(100, Math.max(0, j.progres_persen))}%`,
+                                            }}
+                                          />
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                      <CardMiniPagination
+                        total={data.pertemuan.jadwal_list.length}
+                        page={jadwalPage}
+                        onChange={setJadwalPage}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {/* Tabel Jurnal Pertemuan Terbaru */}
+                <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-pondok-700">
+                        <ClipboardList className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-sm font-bold text-slate-900">
+                            Jurnal Pertemuan Terbaru
+                          </h3>
+                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-pondok-800">
+                            {data.pertemuan.pertemuan_terbaru.length}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          Materi ajar &amp; rekap kehadiran santri tiap pertemuan
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/kepsek/pertemuan"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-pondok-700 transition hover:bg-emerald-50"
+                    >
+                      <span>Detail</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+
+                  {data.pertemuan.pertemuan_terbaru.length === 0 ? (
+                    <EmptyState title="Belum ada pertemuan yang dilaksanakan guru pada semester ini" />
+                  ) : (
+                    <>
+                      <div className="p-4">
+                        <div className="overflow-hidden rounded-xl border border-slate-200">
+                          <div className="no-scrollbar overflow-x-auto">
+                            <table className="w-full text-left text-xs">
+                              <thead className="border-b border-emerald-200/80 bg-emerald-50/90 text-[11px] font-bold text-pondok-950">
+                                <tr className="divide-x divide-emerald-200/50">
+                                  <th className="px-3 py-2.5">Tanggal</th>
+                                  <th className="px-2.5 py-2.5">Pert.</th>
+                                  <th className="px-3 py-2.5">Mapel &amp; Kelas</th>
+                                  <th className="px-3 py-2.5">Guru</th>
+                                  <th className="px-3 py-2.5">Materi</th>
+                                  <th className="px-3 py-2.5">Kehadiran</th>
+                                  <th className="px-3 py-2.5 text-center">Status</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-slate-100">
+                                {data.pertemuan.pertemuan_terbaru
+                                  .slice(
+                                    (pertemuanPage - 1) * CARD_PER_PAGE,
+                                    pertemuanPage * CARD_PER_PAGE,
+                                  )
+                                  .map((p) => (
+                                    <tr
+                                      key={p.id}
+                                      className="divide-x divide-slate-100 transition hover:bg-emerald-50/30"
+                                    >
+                                      <td className="whitespace-nowrap px-3 py-2.5 font-medium text-slate-900">
+                                        {p.tanggal}
+                                      </td>
+                                      <td className="whitespace-nowrap px-2.5 py-2.5 font-bold text-pondok-800">
+                                        Ke-{p.pertemuan_ke}/{p.target_pertemuan}
+                                      </td>
+                                      <td className="px-3 py-2.5">
+                                        <p className="font-semibold text-slate-900">
+                                          {p.mata_pelajaran}
+                                        </p>
+                                        <p className="text-[10px] text-slate-500">{p.kelas}</p>
+                                      </td>
+                                      <td className="px-3 py-2.5 text-slate-700">{p.guru}</td>
+                                      <td
+                                        className="max-w-[140px] truncate px-3 py-2.5 text-slate-600"
+                                        title={p.materi}
+                                      >
+                                        {p.materi}
+                                      </td>
+                                      <td className="px-3 py-2.5">
+                                        <p className="whitespace-nowrap font-semibold text-slate-800">
+                                          {p.hadir + p.terlambat} hadir
+                                        </p>
+                                        {(p.terlambat > 0 || p.izin_sakit > 0 || p.alfa > 0) && (
+                                          <div className="mt-1 flex flex-wrap gap-1">
+                                            {p.terlambat > 0 && (
+                                              <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200/80">
+                                                Telat {p.terlambat}
+                                              </span>
+                                            )}
+                                            {p.izin_sakit > 0 && (
+                                              <span className="inline-flex whitespace-nowrap rounded-full bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800 ring-1 ring-sky-200/80">
+                                                I/S {p.izin_sakit}
+                                              </span>
+                                            )}
+                                            {p.alfa > 0 && (
+                                              <span className="inline-flex whitespace-nowrap rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 ring-1 ring-rose-200/80">
+                                                Alfa {p.alfa}
+                                              </span>
+                                            )}
+                                          </div>
+                                        )}
+                                      </td>
+                                      <td className="px-3 py-2.5 text-center">
+                                        <StatusBadge status={p.status} />
+                                      </td>
+                                    </tr>
+                                  ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      </div>
+                      <CardMiniPagination
+                        total={data.pertemuan.pertemuan_terbaru.length}
+                        page={pertemuanPage}
+                        onChange={setPertemuanPage}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       ) : null}
     </DashboardLayout>

@@ -48,7 +48,7 @@ export function SantriDashboardPage() {
       title="Dashboard Santri"
       subtitle="Ringkasan kehadiran hari ini, bulanan, dan status kegiatan ibadah Anda"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-slate-500">
           {data?.profile
             ? `NIS ${data.profile.nis} · Kelas ${data.profile.kelas} · Wali Kelas ${data.profile.wali_kelas}`
@@ -57,7 +57,7 @@ export function SantriDashboardPage() {
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 sm:px-4 sm:py-2"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Segarkan</span>

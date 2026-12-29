@@ -119,6 +119,42 @@ export interface KepsekDashboardData {
       dzuhur_absen: number
     }>
   }
+  pertemuan?: {
+    semester_label: string
+    total_jadwal: number
+    total_pertemuan: number
+    rata_rata_progres: number
+    rata_rata_kehadiran: number
+    jadwal_list: Array<{
+      jadwal_id: number
+      hari_label: string
+      jam: string
+      mata_pelajaran: string
+      kode_mapel: string
+      kelas: string
+      guru: string
+      guru_no_hp: string | null
+      terlaksana: number
+      target_pertemuan: number
+      progres_persen: number
+      rata_kehadiran: number
+    }>
+    pertemuan_terbaru: Array<{
+      id: number
+      tanggal: string
+      pertemuan_ke: number
+      target_pertemuan: number
+      mata_pelajaran: string
+      kelas: string
+      guru: string
+      materi: string
+      hadir: number
+      terlambat: number
+      izin_sakit: number
+      alfa: number
+      status: 'berlangsung' | 'selesai'
+    }>
+  }
   system: { server_time: string; timezone: string }
 }
 
@@ -307,7 +343,7 @@ export interface JadwalItem {
   mata_pelajaran_id: number
   mata_pelajaran: { id: number; kode: string; nama: string } | null
   guru_id: number
-  guru: { id: number; nip: string; nama: string } | null
+  guru: { id: number; nip: string; nama: string; no_hp?: string | null } | null
   kelas_id: number
   kelas: { id: number; kode: string; nama: string; kelompok_gender: string } | null
   tahun_ajaran_id: number

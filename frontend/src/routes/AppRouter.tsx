@@ -20,8 +20,8 @@ const UserManagementPage = lazy(() => import('../pages/admin/UserManagementPage'
 const GuruAbsensiPage = lazy(() => import('../pages/guru/GuruAbsensiPage').then((m) => ({ default: m.GuruAbsensiPage })))
 const GuruDashboardPage = lazy(() => import('../pages/guru/GuruDashboardPage').then((m) => ({ default: m.GuruDashboardPage })))
 const GuruIzinPage = lazy(() => import('../pages/guru/GuruIzinPage').then((m) => ({ default: m.GuruIzinPage })))
+const GuruPertemuanPage = lazy(() => import('../pages/guru/GuruPertemuanPage').then((m) => ({ default: m.GuruPertemuanPage })))
 const GuruPresensiIbadahPage = lazy(() => import('../pages/guru/GuruPresensiIbadahPage').then((m) => ({ default: m.GuruPresensiIbadahPage })))
-const GuruScanSantriPage = lazy(() => import('../pages/guru/GuruScanSantriPage').then((m) => ({ default: m.GuruScanSantriPage })))
 
 const KepsekDashboardPage = lazy(() => import('../pages/kepsek/KepsekDashboardPage').then((m) => ({ default: m.KepsekDashboardPage })))
 const KepsekIzinGuruPage = lazy(() => import('../pages/kepsek/KepsekIzinGuruPage').then((m) => ({ default: m.KepsekIzinGuruPage })))
@@ -30,11 +30,13 @@ const SantriDashboardPage = lazy(() => import('../pages/santri/SantriDashboardPa
 const SantriIbadahPage = lazy(() => import('../pages/santri/SantriIbadahPage').then((m) => ({ default: m.SantriIbadahPage })))
 const SantriIzinPage = lazy(() => import('../pages/santri/SantriIzinPage').then((m) => ({ default: m.SantriIzinPage })))
 const SantriJadwalPage = lazy(() => import('../pages/santri/SantriJadwalPage').then((m) => ({ default: m.SantriJadwalPage })))
+const SantriPertemuanPage = lazy(() => import('../pages/santri/SantriPertemuanPage').then((m) => ({ default: m.SantriPertemuanPage })))
 const SantriQrCardPage = lazy(() => import('../pages/santri/SantriQrCardPage').then((m) => ({ default: m.SantriQrCardPage })))
 const SantriRiwayatPage = lazy(() => import('../pages/santri/SantriRiwayatPage').then((m) => ({ default: m.SantriRiwayatPage })))
 
 const IzinSantriApprovalPage = lazy(() => import('../pages/shared/IzinSantriApprovalPage').then((m) => ({ default: m.IzinSantriApprovalPage })))
 const LaporanPage = lazy(() => import('../pages/shared/LaporanPage').then((m) => ({ default: m.LaporanPage })))
+const PertemuanMonitoringPage = lazy(() => import('../pages/shared/PertemuanMonitoringPage').then((m) => ({ default: m.PertemuanMonitoringPage })))
 
 function RootRedirect() {
   const { user, isLoading, isAuthenticated } = useAuth()
@@ -68,6 +70,7 @@ export function AppRouter() {
           <Route path="/admin/guru" element={<GuruManagementPage />} />
           <Route path="/admin/kelas" element={<KelasManagementPage />} />
           <Route path="/admin/akademik" element={<AkademikManagementPage />} />
+          <Route path="/admin/pertemuan" element={<PertemuanMonitoringPage />} />
           <Route path="/admin/jadwal-ibadah" element={<JadwalIbadahPage />} />
           <Route path="/admin/kartu-qr" element={<QrCardManagementPage />} />
           <Route path="/admin/izin-santri" element={<IzinSantriApprovalPage />} />
@@ -78,6 +81,7 @@ export function AppRouter() {
 
         <Route element={<ProtectedRoute allowedRoles={['kepsek']} />}>
           <Route path="/kepsek/dashboard" element={<KepsekDashboardPage />} />
+          <Route path="/kepsek/pertemuan" element={<PertemuanMonitoringPage />} />
           <Route path="/kepsek/izin-guru" element={<KepsekIzinGuruPage />} />
           <Route path="/kepsek/laporan" element={<LaporanPage />} />
         </Route>
@@ -85,7 +89,8 @@ export function AppRouter() {
         <Route element={<ProtectedRoute allowedRoles={['guru']} />}>
           <Route path="/guru/dashboard" element={<GuruDashboardPage />} />
           <Route path="/guru/absensi" element={<GuruAbsensiPage />} />
-          <Route path="/guru/scan-santri" element={<GuruScanSantriPage />} />
+          <Route path="/guru/scan-santri" element={<Navigate to="/guru/pertemuan" replace />} />
+          <Route path="/guru/pertemuan" element={<GuruPertemuanPage />} />
           <Route path="/guru/presensi-ibadah" element={<GuruPresensiIbadahPage />} />
           <Route path="/guru/izin-santri" element={<IzinSantriApprovalPage />} />
           <Route path="/guru/izin" element={<GuruIzinPage />} />
@@ -94,6 +99,7 @@ export function AppRouter() {
         <Route element={<ProtectedRoute allowedRoles={['santri']} />}>
           <Route path="/santri/dashboard" element={<SantriDashboardPage />} />
           <Route path="/santri/jadwal" element={<SantriJadwalPage />} />
+          <Route path="/santri/pertemuan" element={<SantriPertemuanPage />} />
           <Route path="/santri/riwayat-kehadiran" element={<SantriRiwayatPage />} />
           <Route path="/santri/ibadah" element={<SantriIbadahPage />} />
           <Route path="/santri/kartu-qr" element={<SantriQrCardPage />} />

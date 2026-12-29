@@ -2,6 +2,9 @@ const STATUS_STYLES: Record<string, string> = {
   hadir: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   disetujui: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   aktif: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  selesai: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  berlangsung: 'bg-sky-50 text-sky-800 border-sky-200',
+  belum: 'bg-slate-100 text-slate-600 border-slate-200',
   terlambat: 'bg-amber-50 text-amber-800 border-amber-200',
   menunggu: 'bg-amber-50 text-amber-800 border-amber-200',
   izin: 'bg-sky-50 text-sky-800 border-sky-200',
@@ -21,6 +24,7 @@ const LABELS: Record<string, string> = {
   izin_pulang: 'Izin Pulang',
   dinas_luar: 'Dinas Luar',
   tidak_hadir: 'Tidak Hadir',
+  belum: 'Belum Tercatat',
 }
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {

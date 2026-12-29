@@ -183,6 +183,38 @@ class Tahap5IzinIbadahReportTest extends TestCase
             'jadwal_ibadah_id' => $dzuhur->id,
         ])->assertOk();
 
+        // Override tidak_hadir -> hadir via QR scan on a separate date
+        $yesterdayStr = today()->subDay()->toDateString();
+        $this->postJson('/api/v1/guru/presensi-ibadah/manual', [
+            'santri_id' => $santri->id,
+            'jadwal_ibadah_id' => $dzuhur->id,
+            'tanggal' => $yesterdayStr,
+            'status' => 'tidak_hadir',
+        ])->assertOk();
+
+        $this->postJson('/api/v1/guru/presensi-ibadah/scan', [
+            'token' => $token->token,
+            'jadwal_ibadah_id' => $dzuhur->id,
+            'tanggal' => $yesterdayStr,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'hadir');
+
+        $this->assertDatabaseHas('presensi_ibadah', [
+            'santri_id' => $santri->id,
+            'jadwal_ibadah_id' => $dzuhur->id,
+            'tanggal' => $yesterdayStr,
+            'status' => 'hadir',
+            'metode_presensi' => 'qr',
+        ]);
+
+        // Duplicate scan after already hadir is still rejected
+        $this->postJson('/api/v1/guru/presensi-ibadah/scan', [
+            'token' => $token->token,
+            'jadwal_ibadah_id' => $dzuhur->id,
+            'tanggal' => $yesterdayStr,
+        ])->assertStatus(422);
+
         // School attendance table stays untouched
         $this->assertDatabaseMissing('absensi_santris', [
             'santri_id' => $santri->id,

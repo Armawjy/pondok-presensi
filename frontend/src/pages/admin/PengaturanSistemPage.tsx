@@ -150,7 +150,7 @@ export function PengaturanSistemPage() {
           Memuat pengaturan sistem...
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <form onSubmit={handleSubmit} className="w-full space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="space-y-4">
             <h2 className="text-sm font-bold text-slate-900">Identitas Pondok Pesantren</h2>
             <div>

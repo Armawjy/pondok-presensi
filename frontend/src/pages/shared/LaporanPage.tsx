@@ -18,6 +18,7 @@ const TABS: Array<{ id: ReportType; label: string }> = [
   { id: 'absensi-guru', label: 'Absensi Guru' },
   { id: 'ibadah-dhuha', label: 'Sholat Dhuha' },
   { id: 'ibadah-dzuhur', label: 'Sholat Dzuhur' },
+  { id: 'pertemuan-kelas', label: 'Pertemuan Kelas' },
 ]
 
 export function LaporanPage() {
@@ -129,14 +130,14 @@ export function LaporanPage() {
       title="Laporan & Export Data"
       subtitle="Laporan terpisah absensi guru, absensi santri, Sholat Dhuha, dan Sholat Dzuhur (Export Excel & PDF)"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="mb-5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:flex-wrap">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => { setActiveType(t.id); setStatus('') }}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-2.5 py-1.5 text-center text-[11px] font-semibold transition sm:px-3.5 sm:text-xs ${
                 activeType === t.id ? 'bg-pondok-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -145,12 +146,12 @@ export function LaporanPage() {
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:flex lg:shrink-0">
           <button
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExport('excel')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
           >
             {exporting === 'excel' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} Export Excel
           </button>
@@ -158,34 +159,34 @@ export function LaporanPage() {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExport('pdf')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
           >
             {exporting === 'pdf' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Export PDF
           </button>
         </div>
       </div>
 
-      <div className="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
-        <div>
+      <div className="mb-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 lg:grid-cols-5">
+        <div className="min-w-0">
           <label className="mb-1 block text-[11px] font-semibold text-slate-500 uppercase">Dari Tanggal</label>
-          <input type="date" value={tanggalMulai} onChange={(e) => setTanggalMulai(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+          <input type="date" value={tanggalMulai} onChange={(e) => setTanggalMulai(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:px-3" />
         </div>
-        <div>
+        <div className="min-w-0">
           <label className="mb-1 block text-[11px] font-semibold text-slate-500 uppercase">Sampai Tanggal</label>
-          <input type="date" value={tanggalSelesai} onChange={(e) => setTanggalSelesai(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+          <input type="date" value={tanggalSelesai} onChange={(e) => setTanggalSelesai(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs sm:px-3" />
         </div>
         {activeType !== 'absensi-guru' && (
           <>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-[11px] font-semibold text-slate-500 uppercase">Kelas</label>
-              <select value={kelasId} onChange={(e) => setKelasId(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs">
+              <select value={kelasId} onChange={(e) => setKelasId(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:px-3">
                 <option value="">Semua Kelas</option>
                 {kelasList.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
               </select>
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="mb-1 block text-[11px] font-semibold text-slate-500 uppercase">Putra / Putri</label>
-              <select value={gender} onChange={(e) => setGender(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs">
+              <select value={gender} onChange={(e) => setGender(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:px-3">
                 <option value="">Semua</option>
                 <option value="putra">Putra</option>
                 <option value="putri">Putri</option>
@@ -193,9 +194,9 @@ export function LaporanPage() {
             </div>
           </>
         )}
-        <div>
+        <div className="col-span-2 min-w-0 lg:col-span-1">
           <label className="mb-1 block text-[11px] font-semibold text-slate-500 uppercase">Status</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:px-3">
             <option value="">Semua Status</option>
             {isIbadah ? (
               <>
@@ -209,6 +210,14 @@ export function LaporanPage() {
                 <option value="sakit">Sakit</option>
                 <option value="dinas_luar">Dinas Luar</option>
                 <option value="cuti">Cuti</option>
+                <option value="alfa">Alfa</option>
+              </>
+            ) : activeType === 'pertemuan-kelas' ? (
+              <>
+                <option value="hadir">Hadir</option>
+                <option value="terlambat">Terlambat</option>
+                <option value="sakit">Sakit</option>
+                <option value="izin">Izin</option>
                 <option value="alfa">Alfa</option>
               </>
             ) : (
@@ -243,14 +252,14 @@ export function LaporanPage() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {report && report.rows.length > 0 && (
-          <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative flex-1 sm:max-w-sm">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-200 px-3.5 py-3 sm:flex sm:justify-between sm:px-4">
+            <div className="relative min-w-0 sm:max-w-sm sm:flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama santri/guru, NIS/NIP, kelas, tanggal, atau status..."
+                placeholder="Cari nama, NIS/NIP, kelas..."
                 className="w-full rounded-xl border border-slate-300 py-1.5 pr-8 pl-9 text-xs outline-none focus:border-pondok-600"
               />
               {search && (
@@ -265,14 +274,14 @@ export function LaporanPage() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               {search.trim() !== '' && (
-                <span className="text-[11px] font-medium text-slate-500">
+                <span className="hidden text-[11px] font-medium text-slate-500 sm:inline">
                   Ditemukan <strong className="text-slate-800">{totalFiltered}</strong> dari {report.rows.length} baris
                 </span>
               )}
-              <div className="flex items-center gap-2 text-xs text-slate-600">
-                <label htmlFor="laporan-per-page">Tampilkan</label>
+              <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                <label htmlFor="laporan-per-page" className="hidden sm:inline">Tampilkan</label>
                 <select
                   id="laporan-per-page"
                   value={perPage}
@@ -302,17 +311,42 @@ export function LaporanPage() {
           />
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="no-scrollbar overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-slate-200 bg-slate-50 font-semibold text-slate-600 uppercase">
                   <tr>
-                    {report.columns.map((c) => <th key={c} className="whitespace-nowrap px-4 py-3">{c}</th>)}
+                    {report.columns.map((c) => {
+                      const canWrapHeader = ['Nama Santri', 'Nama Guru', 'Guru Pencatat', 'Mata Pelajaran', 'Keterangan'].includes(c)
+                      return (
+                        <th
+                          key={c}
+                          className={`${canWrapHeader ? '' : 'whitespace-nowrap'} px-3 py-2.5`}
+                        >
+                          {c}
+                        </th>
+                      )
+                    })}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {pagedRows.map((row, idx) => (
                     <tr key={`${safePage}-${idx}`} className="hover:bg-slate-50/70">
-                      {row.map((cell, ci) => <td key={ci} className="whitespace-nowrap px-4 py-2.5 text-slate-700">{cell}</td>)}
+                      {row.map((cell, ci) => {
+                        const colName = report.columns[ci] ?? ''
+                        const wrapCols = ['Keterangan', 'Nama Santri', 'Nama Guru', 'Guru Pencatat', 'Mata Pelajaran', 'Kelas']
+                        const isWrap = wrapCols.includes(colName)
+                        const isKet = colName === 'Keterangan'
+                        return (
+                          <td
+                            key={ci}
+                            className={`${
+                              isWrap ? 'whitespace-normal leading-snug' : 'whitespace-nowrap'
+                            } ${isKet ? 'min-w-[160px] max-w-[260px]' : ''} px-3 py-2.5 align-middle text-slate-700`}
+                          >
+                            {cell}
+                          </td>
+                        )
+                      })}
                     </tr>
                   ))}
                 </tbody>

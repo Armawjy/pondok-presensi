@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AbsensiGuru;
 use App\Models\AbsensiSantri;
 use App\Models\PresensiIbadah;
+use App\Models\PresensiPertemuan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,7 @@ class ReportQueryService
         'absensi-santri',
         'ibadah-dhuha',
         'ibadah-dzuhur',
+        'pertemuan-kelas',
     ];
 
     /**
@@ -46,6 +48,7 @@ class ReportQueryService
             'absensi-santri' => $this->santriReport($start, $end, $kelasId, $gender, $status),
             'ibadah-dhuha' => $this->ibadahReport('Sholat Dhuha', $start, $end, $kelasId, $gender, $status),
             'ibadah-dzuhur' => $this->ibadahReport('Sholat Dzuhur', $start, $end, $kelasId, $gender, $status),
+            'pertemuan-kelas' => $this->pertemuanReport($start, $end, $kelasId, $gender, $status),
         };
     }
 
@@ -181,6 +184,59 @@ class ReportQueryService
                 'total' => $total,
                 'hadir' => $hadirCount,
                 'tidak_hadir' => $records->where('status', 'tidak_hadir')->count(),
+                'persentase_hadir' => $total > 0 ? round(($hadirCount / $total) * 100, 1) : 0.0,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function pertemuanReport(string $start, string $end, ?int $kelasId, ?string $gender, ?string $status): array
+    {
+        $query = PresensiPertemuan::query()
+            ->with([
+                'pertemuan.mataPelajaran:id,nama',
+                'pertemuan.kelas:id,nama',
+                'pertemuan.guru:id,nama',
+                'pertemuan.semester:id,nama',
+                'santri:id,nis,nama_lengkap,jenis_kelamin',
+            ])
+            ->whereHas('pertemuan', function ($q) use ($start, $end, $kelasId) {
+                $q->whereBetween('tanggal', [$start, $end])
+                    ->when($kelasId, fn ($sq) => $sq->where('kelas_id', $kelasId));
+            })
+            ->when($gender, fn ($q) => $q->whereHas('santri', fn ($sq) => $sq->where('jenis_kelamin', $gender)))
+            ->when($status, fn ($q) => $q->where('status', $status))
+            ->orderByDesc('id');
+
+        $records = $query->get();
+        $total = $records->count();
+        $hadirCount = $records->whereIn('status', ['hadir', 'terlambat'])->count();
+
+        return [
+            'type' => 'pertemuan-kelas',
+            'title' => 'Laporan Kehadiran Pertemuan Kelas',
+            'period' => "{$start} s/d {$end}",
+            'filters' => compact('start', 'end', 'kelasId', 'gender', 'status'),
+            'columns' => ['Tanggal', 'Semester', 'Pert. Ke', 'Mata Pelajaran', 'Kelas', 'Guru', 'NIS', 'Nama Santri', 'Status'],
+            'rows' => $records->map(fn (PresensiPertemuan $r) => [
+                $r->pertemuan?->tanggal?->toDateString() ?? '-',
+                $r->pertemuan?->semester?->nama ?? '-',
+                $r->pertemuan ? 'Ke-'.$r->pertemuan->pertemuan_ke : '-',
+                $r->pertemuan?->mataPelajaran?->nama ?? '-',
+                $r->pertemuan?->kelas?->nama ?? '-',
+                $r->pertemuan?->guru?->nama ?? '-',
+                $r->santri?->nis ?? '-',
+                $r->santri?->nama_lengkap ?? '-',
+                ucfirst(str_replace('_', ' ', $r->status)),
+            ])->values()->all(),
+            'summary' => [
+                'total' => $total,
+                'hadir' => $records->where('status', 'hadir')->count(),
+                'terlambat' => $records->where('status', 'terlambat')->count(),
+                'izin_sakit' => $records->whereIn('status', ['sakit', 'izin'])->count(),
+                'alfa' => $records->where('status', 'alfa')->count(),
                 'persentase_hadir' => $total > 0 ? round(($hadirCount / $total) * 100, 1) : 0.0,
             ],
         ];

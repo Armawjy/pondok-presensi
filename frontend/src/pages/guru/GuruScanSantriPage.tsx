@@ -178,25 +178,25 @@ export function GuruScanSantriPage() {
       title="Scan QR & Absensi Santri"
       subtitle="Pindai QR Code santri (mode datang/pulang) atau input absensi manual pada kelas binaan"
     >
-      <div className="mb-5 inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="mb-5 grid w-full grid-cols-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex sm:w-auto">
         <button
           type="button"
           onClick={() => setTab('scan')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 ${
             tab === 'scan' ? 'bg-pondok-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <QrCode className="h-4 w-4" />
+          <QrCode className="h-4 w-4 shrink-0" />
           <span>Scan QR Santri</span>
         </button>
         <button
           type="button"
           onClick={() => setTab('manual')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition sm:px-4 ${
             tab === 'manual' ? 'bg-pondok-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <ClipboardEdit className="h-4 w-4" />
+          <ClipboardEdit className="h-4 w-4 shrink-0" />
           <span>Input Absensi Manual</span>
         </button>
       </div>
@@ -204,14 +204,14 @@ export function GuruScanSantriPage() {
       {tab === 'scan' ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:justify-between">
+              <div className="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:inline-flex">
                 {(['datang', 'pulang'] as const).map((m) => (
                   <button
                     key={m}
                     type="button"
                     onClick={() => setMode(m)}
-                    className={`rounded-lg px-4 py-1.5 text-xs font-bold uppercase transition ${
+                    className={`rounded-lg px-2.5 py-1.5 text-center text-[11px] font-bold uppercase transition sm:px-4 sm:text-xs ${
                       mode === m ? 'bg-pondok-800 text-white' : 'text-slate-600'
                     }`}
                   >
@@ -224,18 +224,18 @@ export function GuruScanSantriPage() {
                 <button
                   type="button"
                   onClick={() => void startScanner()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-pondok-800 px-4 py-2 text-xs font-semibold text-white hover:bg-pondok-900"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-pondok-800 px-3 py-2 text-xs font-semibold text-white hover:bg-pondok-900 sm:px-4"
                 >
-                  <Camera className="h-4 w-4" />
+                  <Camera className="h-4 w-4 shrink-0" />
                   <span>Mulai Kamera</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => void stopScanner()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700 sm:px-4"
                 >
-                  <Square className="h-3.5 w-3.5" />
+                  <Square className="h-3.5 w-3.5 shrink-0" />
                   <span>Hentikan Kamera</span>
                 </button>
               )}
@@ -317,13 +317,13 @@ export function GuruScanSantriPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="text-sm font-semibold text-slate-700">Kelas Binaan:</label>
+          <div className="grid grid-cols-2 items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex sm:items-center sm:justify-between sm:p-4">
+            <div className={`${selectedKelasId && belumCount > 0 ? '' : 'col-span-2'} flex items-center gap-2 sm:w-auto`}>
+              <label className="hidden text-sm font-semibold text-slate-700 sm:inline">Kelas Binaan:</label>
               <select
                 value={selectedKelasId ?? ''}
                 onChange={(e) => setSelectedKelasId(Number(e.target.value))}
-                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:w-auto sm:px-3.5 sm:text-sm"
               >
                 {rosterData?.kelas_list.map((k) => (
                   <option key={k.id} value={k.id}>{k.nama}</option>
@@ -335,10 +335,11 @@ export function GuruScanSantriPage() {
               <button
                 type="button"
                 onClick={() => setConfirmAlfaOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 sm:w-auto sm:px-3.5"
               >
-                <UserX className="h-3.5 w-3.5" />
-                <span>Tandai Belum → Alfa ({belumCount})</span>
+                <UserX className="h-3.5 w-3.5 shrink-0" />
+                <span className="sm:hidden">Alfa ({belumCount})</span>
+                <span className="hidden sm:inline">Tandai Belum → Alfa ({belumCount})</span>
               </button>
             )}
           </div>

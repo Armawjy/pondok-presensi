@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { KeyRound, Loader2, Plus, Power, Search, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, KeyRound, Loader2, Plus, Power, Search, Trash2 } from 'lucide-react'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Modal } from '../../components/ui/Modal'
@@ -53,6 +53,9 @@ export function UserManagementPage() {
 
   const [resetTarget, setResetTarget] = useState<ManagedUserItem | null>(null)
   const [resetPass, setResetPass] = useState({ password: '', password_confirmation: '' })
+  const [showCreatePassword, setShowCreatePassword] = useState(false)
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [showResetConfirmPassword, setShowResetConfirmPassword] = useState(false)
 
   const [deleting, setDeleting] = useState<ManagedUserItem | null>(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
@@ -146,37 +149,34 @@ export function UserManagementPage() {
       title="Manajemen User"
       subtitle="Buat akun admin, kepsek, guru, santri, hubungkan profil, reset password, dan kelola status aktif"
     >
-      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-              placeholder="Cari nama, username, atau email..."
-              className="w-full rounded-xl border border-slate-300 py-2 pr-3 pl-9 text-sm outline-none focus:border-pondok-600"
-            />
-          </div>
-          <select
-            value={roleFilter}
-            onChange={(e) => { setRoleFilter(e.target.value); setPage(1) }}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            <option value="">Semua Role</option>
-            <option value="admin">Admin</option>
-            <option value="kepsek">Kepala Sekolah</option>
-            <option value="guru">Guru</option>
-            <option value="santri">Santri</option>
-          </select>
+      <div className="mb-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-4 lg:flex lg:items-center lg:gap-3">
+        <div className="relative col-span-2 min-w-0 lg:col-span-1 lg:max-w-sm lg:flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            placeholder="Cari nama, username, atau email..."
+            className="w-full rounded-xl border border-slate-300 py-2 pr-3 pl-9 text-xs outline-none focus:border-pondok-600 sm:text-sm"
+          />
         </div>
-
+        <select
+          value={roleFilter}
+          onChange={(e) => { setRoleFilter(e.target.value); setPage(1) }}
+          className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-pondok-600 sm:px-3 sm:text-sm lg:w-auto"
+        >
+          <option value="">Semua Role</option>
+          <option value="admin">Admin</option>
+          <option value="kepsek">Kepala Sekolah</option>
+          <option value="guru">Guru</option>
+          <option value="santri">Santri</option>
+        </select>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-pondok-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-pondok-900"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-pondok-800 px-3 py-2 text-xs font-semibold text-white hover:bg-pondok-900 sm:gap-2 sm:px-4 sm:text-sm lg:ml-auto lg:w-auto lg:shrink-0"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 shrink-0" />
           <span>Tambah User</span>
         </button>
       </div>
@@ -234,7 +234,14 @@ export function UserManagementPage() {
         <Pagination meta={meta} onPageChange={setPage} />
       </div>
 
-      <Modal open={createOpen} title="Tambah Akun Pengguna" onClose={() => setCreateOpen(false)}>
+      <Modal
+        open={createOpen}
+        title="Tambah Akun Pengguna"
+        onClose={() => {
+          setCreateOpen(false)
+          setShowCreatePassword(false)
+        }}
+      >
         <form onSubmit={handleCreate} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -292,16 +299,26 @@ export function UserManagementPage() {
               <label htmlFor="user-password" className="mb-1 block text-xs font-semibold text-slate-700">
                 Password <span className="text-rose-500">*</span>
               </label>
-              <input
-                id="user-password"
-                required
-                type="password"
-                minLength={8}
-                placeholder="Minimal 8 karakter"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-pondok-600"
-              />
+              <div className="relative">
+                <input
+                  id="user-password"
+                  required
+                  type={showCreatePassword ? 'text' : 'password'}
+                  minLength={8}
+                  placeholder="Minimal 8 karakter"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  className="w-full rounded-xl border border-slate-300 py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowCreatePassword((v) => !v)}
+                  aria-label={showCreatePassword ? 'Sembunyikan password' : 'Lihat password'}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                >
+                  {showCreatePassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -431,18 +448,57 @@ export function UserManagementPage() {
         </form>
       </Modal>
 
-      <Modal open={resetTarget !== null} title={`Reset Password — ${resetTarget?.email ?? ''}`} size="md" onClose={() => setResetTarget(null)}>
+      <Modal
+        open={resetTarget !== null}
+        title={`Reset Password — ${resetTarget?.email ?? ''}`}
+        size="md"
+        onClose={() => {
+          setResetTarget(null)
+          setShowResetPassword(false)
+          setShowResetConfirmPassword(false)
+        }}
+      >
         <form onSubmit={handleReset} className="space-y-4">
           <div>
             <label htmlFor="reset-password" className="mb-1 block text-xs font-semibold text-slate-700">Password Baru</label>
-            <input id="reset-password" required type="password" minLength={8} placeholder="Minimal 8 karakter" value={resetPass.password} onChange={(e) => setResetPass({ ...resetPass, password: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <div className="relative">
+              <input id="reset-password" required type={showResetPassword ? 'text' : 'password'} minLength={8} placeholder="Minimal 8 karakter" value={resetPass.password} onChange={(e) => setResetPass({ ...resetPass, password: e.target.value })} className="w-full rounded-xl border border-slate-300 py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600" />
+              <button
+                type="button"
+                onClick={() => setShowResetPassword((v) => !v)}
+                aria-label={showResetPassword ? 'Sembunyikan password baru' : 'Lihat password baru'}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              >
+                {showResetPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           <div>
             <label htmlFor="reset-password-confirm" className="mb-1 block text-xs font-semibold text-slate-700">Konfirmasi Password Baru</label>
-            <input id="reset-password-confirm" required type="password" minLength={8} placeholder="Ulangi password baru" value={resetPass.password_confirmation} onChange={(e) => setResetPass({ ...resetPass, password_confirmation: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            <div className="relative">
+              <input id="reset-password-confirm" required type={showResetConfirmPassword ? 'text' : 'password'} minLength={8} placeholder="Ulangi password baru" value={resetPass.password_confirmation} onChange={(e) => setResetPass({ ...resetPass, password_confirmation: e.target.value })} className="w-full rounded-xl border border-slate-300 py-2 pr-10 pl-3 text-sm outline-none focus:border-pondok-600" />
+              <button
+                type="button"
+                onClick={() => setShowResetConfirmPassword((v) => !v)}
+                aria-label={showResetConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'}
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              >
+                {showResetConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setResetTarget(null)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm">Batal</button>
+            <button
+              type="button"
+              onClick={() => {
+                setResetTarget(null)
+                setShowResetPassword(false)
+                setShowResetConfirmPassword(false)
+              }}
+              className="rounded-xl border border-slate-300 px-4 py-2 text-sm"
+            >
+              Batal
+            </button>
             <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-pondok-800 px-4 py-2 text-sm font-semibold text-white">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Reset Password</span>

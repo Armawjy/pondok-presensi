@@ -154,23 +154,23 @@ export function GuruManagementPage() {
       title="Master Data Guru"
       subtitle="Kelola data guru/ustadz, mata pelajaran yang diampu, dan status kepegawaian"
     >
-      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-md flex-1">
+      <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex sm:justify-between sm:p-4">
+        <div className="relative min-w-0 sm:w-full sm:max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-            placeholder="Cari NIP atau nama guru..."
-            className="w-full rounded-xl border border-slate-300 py-2 pr-3 pl-9 text-sm outline-none focus:border-pondok-600"
+            placeholder="Cari NIP / nama..."
+            className="w-full rounded-xl border border-slate-300 py-2 pr-3 pl-9 text-xs outline-none focus:border-pondok-600 sm:text-sm"
           />
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-pondok-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-pondok-900"
+          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-pondok-800 px-3 py-2 text-xs font-semibold text-white hover:bg-pondok-900 sm:gap-2 sm:px-4 sm:text-sm"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 shrink-0" />
           <span>Tambah Guru</span>
         </button>
       </div>

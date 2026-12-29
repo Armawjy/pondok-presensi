@@ -128,6 +128,9 @@ export function GuruPresensiIbadahPage() {
     [selectedJadwalId, selectedKelasId, tanggal, toast, loadData],
   )
 
+  const handleScanRef = useRef(handleScanToken)
+  handleScanRef.current = handleScanToken
+
   const startScanner = async () => {
     setLastError(null)
     try {
@@ -138,7 +141,7 @@ export function GuruPresensiIbadahPage() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 200, height: 200 } },
         (decoded) => {
-          void handleScanToken(decoded)
+          void handleScanRef.current(decoded)
         },
         () => {},
       )
@@ -190,17 +193,18 @@ export function GuruPresensiIbadahPage() {
       title="Presensi Sholat Dhuha & Dzuhur"
       subtitle="Terpisah dari absensi sekolah — scan QR santri atau tandai kehadiran secara manual"
     >
-      <div className="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-3">
-        <div>
+      <div className="mb-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:grid-cols-3 sm:gap-3 sm:p-4">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <label className="mb-1 block text-xs font-semibold text-slate-600">Kegiatan Ibadah</label>
           <select
             value={selectedJadwalId ?? ''}
             onChange={(e) => {
               const id = Number(e.target.value)
+              setLastError(null)
               setSelectedJadwalId(id)
               void loadData({ jadwal: id, kelas: selectedKelasId, tgl: tanggal })
             }}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
           >
             {data?.jadwals.map((j) => (
               <option key={j.id} value={j.id}>
@@ -210,16 +214,17 @@ export function GuruPresensiIbadahPage() {
           </select>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1 block text-xs font-semibold text-slate-600">Kelas</label>
           <select
             value={selectedKelasId ?? ''}
             onChange={(e) => {
               const id = Number(e.target.value)
+              setLastError(null)
               setSelectedKelasId(id)
               void loadData({ jadwal: selectedJadwalId, kelas: id, tgl: tanggal })
             }}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
           >
             {data?.kelas_list.map((k) => (
               <option key={k.id} value={k.id}>{k.nama}</option>
@@ -227,17 +232,18 @@ export function GuruPresensiIbadahPage() {
           </select>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <label className="mb-1 block text-xs font-semibold text-slate-600">Tanggal</label>
           <input
             type="date"
             value={tanggal}
             max={new Date().toISOString().slice(0, 10)}
             onChange={(e) => {
+              setLastError(null)
               setTanggal(e.target.value)
               void loadData({ jadwal: selectedJadwalId, kelas: selectedKelasId, tgl: e.target.value })
             }}
-            className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:px-3 sm:text-sm"
           />
         </div>
       </div>

@@ -25,22 +25,22 @@ export function SantriIbadahPage() {
       title="Jadwal & Riwayat Kegiatan Ibadah"
       subtitle="Presensi Sholat Dhuha dan Sholat Dzuhur terpisah dari absensi sekolah"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+      <div className="mb-5 flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <label className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 sm:justify-start sm:text-sm">
           <span>Pilih Bulan:</span>
           <input
             type="month"
             value={bulan}
             onChange={(e) => setBulan(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-pondok-600"
+            className="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-pondok-600 sm:px-3 sm:text-sm"
           />
         </label>
         {data && (
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold sm:gap-2 sm:text-xs">
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-800 sm:px-3">
               Dhuha Hadir: {data.summary.dhuha_hadir} / {data.summary.dhuha_hadir + data.summary.dhuha_tidak_hadir}
             </span>
-            <span className="rounded-full bg-teal-50 px-3 py-1 text-teal-800">
+            <span className="rounded-full bg-teal-50 px-2.5 py-1 text-teal-800 sm:px-3">
               Dzuhur Hadir: {data.summary.dzuhur_hadir} / {data.summary.dzuhur_hadir + data.summary.dzuhur_tidak_hadir}
             </span>
           </div>

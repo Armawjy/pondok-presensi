@@ -59,7 +59,7 @@ class AuthController extends Controller
         ];
 
         if ($request->hasSession()) {
-            Auth::guard('web')->login($user, $request->boolean('remember'));
+            Auth::guard('web')->login($user, false);
             $request->session()->regenerate();
         } else {
             $token = $user->createToken('api-client')->plainTextToken;

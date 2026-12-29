@@ -203,8 +203,8 @@ export function AkademikManagementPage() {
       title="Mata Pelajaran, Jadwal & Tahun Ajaran"
       subtitle="Kelola kurikulum, jadwal pelajaran mingguan, tahun ajaran, dan semester aktif"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+      <div className="mb-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid grid-cols-3 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:inline-flex">
           {([
             { id: 'mapel', label: 'Mata Pelajaran' },
             { id: 'jadwal', label: 'Jadwal Pelajaran' },
@@ -214,7 +214,7 @@ export function AkademikManagementPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`flex items-center justify-center rounded-lg px-2 py-1.5 text-center text-[11px] font-semibold leading-tight transition sm:px-3.5 sm:text-xs ${
                 tab === t.id ? 'bg-pondok-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -238,7 +238,7 @@ export function AkademikManagementPage() {
               setJadwalModal(true)
             } else setTaModal(true)
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-pondok-800 px-4 py-2 text-xs font-semibold text-white hover:bg-pondok-900"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pondok-800 px-4 py-2 text-xs font-semibold text-white hover:bg-pondok-900 sm:w-auto sm:shrink-0"
         >
           <Plus className="h-4 w-4" />
           <span>{tab === 'mapel' ? 'Tambah Mapel' : tab === 'jadwal' ? 'Tambah Jadwal' : 'Tambah Tahun Ajaran'}</span>
@@ -248,8 +248,8 @@ export function AkademikManagementPage() {
       {tab === 'mapel' && (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {mapels.length > 0 && (
-            <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="relative flex-1 sm:max-w-sm">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-200 px-3.5 py-3 sm:flex sm:justify-between sm:px-4">
+              <div className="relative min-w-0 sm:max-w-xs sm:flex-1">
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
@@ -275,8 +275,8 @@ export function AkademikManagementPage() {
                   </button>
                 )}
               </div>
-              <div className="flex items-center gap-2 text-xs text-slate-600">
-                <label htmlFor="mapel-per-page">Tampilkan</label>
+              <div className="flex shrink-0 items-center gap-1.5 text-xs text-slate-600">
+                <label htmlFor="mapel-per-page" className="hidden sm:inline">Tampilkan</label>
                 <select
                   id="mapel-per-page"
                   value={mapelPerPage}
@@ -346,64 +346,62 @@ export function AkademikManagementPage() {
       )}
 
       {tab === 'jadwal' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-200 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-1 flex-wrap gap-2">
-              <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  value={jadwalSearch}
-                  onChange={(e) => {
-                    setJadwalSearch(e.target.value)
+        <div className="overflow-hidden rounded-2xl border border-slate-200 border-t-4 border-t-pondok-700 bg-white shadow-sm">
+          <div className="grid grid-cols-2 items-center gap-2 border-b border-slate-200 px-3.5 py-3 sm:px-4 lg:flex lg:items-center lg:gap-2.5">
+            <div className="relative min-w-0 lg:max-w-xs lg:flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={jadwalSearch}
+                onChange={(e) => {
+                  setJadwalSearch(e.target.value)
+                  setJadwalPage(1)
+                }}
+                placeholder="Cari mapel / guru..."
+                className="w-full rounded-xl border border-slate-300 py-1.5 pr-8 pl-9 text-xs outline-none focus:border-pondok-600"
+              />
+              {jadwalSearch && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setJadwalSearch('')
                     setJadwalPage(1)
                   }}
-                  placeholder="Cari mapel, guru, atau kelas..."
-                  className="w-full rounded-xl border border-slate-300 py-1.5 pr-8 pl-9 text-xs outline-none focus:border-pondok-600"
-                />
-                {jadwalSearch && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setJadwalSearch('')
-                      setJadwalPage(1)
-                    }}
-                    aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-              <select
-                value={jadwalHari}
-                onChange={(e) => {
-                  setJadwalHari(e.target.value)
-                  setJadwalPage(1)
-                }}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs"
-              >
-                <option value="">Semua Hari</option>
-                {HARI_OPTIONS.map((h) => (
-                  <option key={h.value} value={h.value}>{h.label}</option>
-                ))}
-              </select>
-              <select
-                value={jadwalKelasId}
-                onChange={(e) => {
-                  setJadwalKelasId(e.target.value)
-                  setJadwalPage(1)
-                }}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs"
-              >
-                <option value="">Semua Kelas</option>
-                {lookups?.kelas.map((k) => (
-                  <option key={k.id} value={k.id}>{k.nama}</option>
-                ))}
-              </select>
+                  aria-label="Hapus pencarian"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <label htmlFor="jadwal-per-page">Tampilkan</label>
+            <select
+              value={jadwalHari}
+              onChange={(e) => {
+                setJadwalHari(e.target.value)
+                setJadwalPage(1)
+              }}
+              className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs lg:w-auto"
+            >
+              <option value="">Semua Hari</option>
+              {HARI_OPTIONS.map((h) => (
+                <option key={h.value} value={h.value}>{h.label}</option>
+              ))}
+            </select>
+            <select
+              value={jadwalKelasId}
+              onChange={(e) => {
+                setJadwalKelasId(e.target.value)
+                setJadwalPage(1)
+              }}
+              className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs lg:w-auto"
+            >
+              <option value="">Semua Kelas</option>
+              {lookups?.kelas.map((k) => (
+                <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+            <div className="flex items-center justify-end gap-1.5 text-xs text-slate-600 lg:ml-auto lg:shrink-0">
+              <label htmlFor="jadwal-per-page" className="hidden sm:inline">Tampilkan</label>
               <select
                 id="jadwal-per-page"
                 value={jadwalPerPage}
@@ -429,31 +427,54 @@ export function AkademikManagementPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500 uppercase">
+                  <thead className="border-b border-emerald-200/70 bg-emerald-50/80 text-xs font-bold text-pondok-950">
                     <tr>
-                      <th className="px-5 py-3">Hari &amp; Jam</th>
-                      <th className="px-4 py-3">Kelas</th>
+                      <th className="w-12 px-4 py-3 text-center">#</th>
+                      <th className="px-4 py-3">Hari</th>
+                      <th className="px-4 py-3">Jam</th>
                       <th className="px-4 py-3">Mata Pelajaran</th>
-                      <th className="px-4 py-3">Guru</th>
+                      <th className="px-4 py-3">Kelas</th>
+                      <th className="px-4 py-3">Semester</th>
+                      <th className="px-4 py-3">Guru Pengajar</th>
+                      <th className="px-4 py-3">No. HP</th>
                       <th className="px-5 py-3 text-right">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {jadwals.map((j) => (
-                      <tr key={j.id}>
-                        <td className="px-5 py-3">
-                          <p className="font-semibold text-slate-900">{j.hari_label}</p>
-                          <p className="font-mono text-xs text-slate-500">{j.jam_mulai}–{j.jam_selesai}</p>
+                    {jadwals.map((j, idx) => (
+                      <tr key={j.id} className="hover:bg-emerald-50/30">
+                        <td className="px-4 py-3 text-center font-medium text-slate-400">
+                          {(jadwalPage - 1) * jadwalPerPage + idx + 1}
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-pondok-900 whitespace-nowrap">
+                          {j.hari_label}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">
+                          {j.jam_mulai}–{j.jam_selesai}
                         </td>
                         <td className="px-4 py-3">
+                          <span className="font-semibold text-slate-900">{j.mata_pelajaran?.nama}</span>
+                          {j.mata_pelajaran?.kode && (
+                            <span className="ml-1.5 font-mono text-[11px] text-slate-400">({j.mata_pelajaran.kode})</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
                           {j.kelas?.nama ? (
                             <span className="font-medium text-slate-800">{j.kelas.nama}</span>
                           ) : (
                             <span className="text-xs italic text-slate-400">Belum ada kelas</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">{j.mata_pelajaran?.nama}</td>
-                        <td className="px-4 py-3 text-xs text-slate-600">{j.guru?.nama}</td>
+                        <td className="px-4 py-3 text-xs capitalize text-slate-600 whitespace-nowrap">
+                          {j.semester?.nama ?? '-'} {j.tahun_ajaran?.nama ?? ''}
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="text-xs font-semibold text-slate-800">{j.guru?.nama}</p>
+                          <p className="font-mono text-[11px] text-slate-400">NIP {j.guru?.nip || '-'}</p>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
+                          {j.guru?.no_hp || '-'}
+                        </td>
                         <td className="px-5 py-3 text-right">
                           <button
                             type="button"
